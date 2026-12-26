@@ -31,7 +31,7 @@ blender --background --python Tools/Blender/build_env.py
 blender --background --python Tools/Blender/build_fish.py -- Nila Mas
 ```
 
-Rilis ini hanya berisi versi Windows. Orientasi dan kontrol sentuh Android sudah disiapkan, tetapi APK belum dibuat.
+Untuk APK, pasang modul Android di Unity Hub, lalu jalankan **Fishing > 3. Build Android APK** (ARM64, Android 8.0 ke atas). APK rilis ditandatangani dengan kunci debug, jadi hanya untuk pemasangan langsung, bukan Play Store.
 
 ## Lisensi aset pihak ketiga
 

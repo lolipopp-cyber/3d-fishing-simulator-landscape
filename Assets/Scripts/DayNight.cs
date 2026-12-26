@@ -20,20 +20,22 @@ namespace FishingSim
         Transform beam;
         float probeHour = -9;
 
-        struct Key { public float h; public Color top, hor, glow, cloud, sun, amb; public float power, water; }
-        static Color C(float r, float g, float b) => new Color(r, g, b);
+        // sky: top, horizon, glow (alpha spreads it along the horizon), cloud light, cloud shade
+        struct Key { public float h; public Color top, hor, glow, cloud, shade, sun, amb; public float power, water, cover; }
+        static Color C(float r, float g, float b, float a = 1) => new Color(r, g, b, a);
+        static readonly Key Night = new Key { top=C(.0022f,.0050f,.018f), hor=C(.012f,.023f,.050f), glow=C(.012f,.018f,.035f,0), cloud=C(.026f,.034f,.056f), shade=C(.005f,.008f,.018f), sun=C(.50f,.62f,.95f), amb=C(.070f,.100f,.19f), power=.42f, water=.10f, cover=.48f };
+        static Key At(float h, Key k) { k.h = h; return k; }
         static readonly Key[] Keys =
         {
-            new Key { h=0,    top=C(.010f,.018f,.055f), hor=C(.035f,.060f,.115f), glow=C(.02f,.03f,.06f), cloud=C(.045f,.055f,.09f), sun=C(.50f,.62f,.95f), amb=C(.085f,.115f,.20f), power=.38f, water=.16f },
-            new Key { h=4.6f, top=C(.018f,.032f,.085f), hor=C(.075f,.090f,.155f), glow=C(.06f,.05f,.07f), cloud=C(.07f,.075f,.12f), sun=C(.50f,.60f,.90f), amb=C(.10f,.13f,.21f), power=.30f, water=.18f },
-            new Key { h=6.0f, top=C(.17f,.27f,.48f), hor=C(.95f,.60f,.42f), glow=C(1f,.55f,.26f), cloud=C(.92f,.66f,.58f), sun=C(1f,.66f,.42f), amb=C(.36f,.36f,.42f), power=.95f, water=.62f },
-            new Key { h=7.6f, top=C(.17f,.38f,.70f), hor=C(.76f,.79f,.80f), glow=C(1f,.80f,.55f), cloud=C(1f,.95f,.90f), sun=C(1f,.88f,.72f), amb=C(.50f,.54f,.60f), power=1.45f, water=.90f },
-            new Key { h=12f,  top=C(.12f,.36f,.76f), hor=C(.62f,.78f,.90f), glow=C(1f,.95f,.85f), cloud=C(1.05f,1.05f,1.05f), sun=C(1f,.97f,.90f), amb=C(.56f,.62f,.70f), power=1.75f, water=1f },
-            new Key { h=16f,  top=C(.15f,.35f,.68f), hor=C(.78f,.77f,.74f), glow=C(1f,.82f,.55f), cloud=C(1f,.96f,.90f), sun=C(1f,.88f,.70f), amb=C(.52f,.55f,.60f), power=1.50f, water=.92f },
-            new Key { h=17.9f,top=C(.17f,.18f,.42f), hor=C(1f,.47f,.23f), glow=C(1f,.45f,.16f), cloud=C(.95f,.50f,.42f), sun=C(1f,.55f,.28f), amb=C(.38f,.32f,.40f), power=1.05f, water=.56f },
-            new Key { h=19.0f,top=C(.045f,.060f,.18f), hor=C(.36f,.21f,.27f), glow=C(.42f,.18f,.14f), cloud=C(.22f,.16f,.24f), sun=C(.60f,.55f,.75f), amb=C(.17f,.17f,.28f), power=.34f, water=.24f },
-            new Key { h=20.2f,top=C(.012f,.022f,.065f), hor=C(.045f,.070f,.130f), glow=C(.03f,.03f,.06f), cloud=C(.05f,.06f,.10f), sun=C(.50f,.62f,.95f), amb=C(.09f,.12f,.21f), power=.38f, water=.16f },
-            new Key { h=24,   top=C(.010f,.018f,.055f), hor=C(.035f,.060f,.115f), glow=C(.02f,.03f,.06f), cloud=C(.045f,.055f,.09f), sun=C(.50f,.62f,.95f), amb=C(.085f,.115f,.20f), power=.38f, water=.16f },
+            At(0, Night), At(4.5f, Night),
+            new Key { h=5.4f, top=C(.018f,.045f,.15f), hor=C(.34f,.17f,.15f), glow=C(.50f,.16f,.08f,.8f), cloud=C(.34f,.20f,.22f), shade=C(.05f,.06f,.12f), sun=C(.8f,.5f,.4f), amb=C(.17f,.18f,.27f), power=.5f, water=.26f, cover=.54f },
+            new Key { h=6.4f, top=C(.045f,.13f,.34f), hor=C(.66f,.36f,.20f), glow=C(1f,.40f,.13f,.75f), cloud=C(.95f,.60f,.40f), shade=C(.20f,.20f,.32f), sun=C(1f,.66f,.42f), amb=C(.36f,.36f,.42f), power=1.0f, water=.60f, cover=.56f },
+            new Key { h=8.2f, top=C(.045f,.15f,.41f), hor=C(.44f,.49f,.55f), glow=C(.90f,.62f,.36f,.30f), cloud=C(.98f,.88f,.76f), shade=C(.28f,.33f,.44f), sun=C(1f,.88f,.72f), amb=C(.48f,.53f,.60f), power=1.5f, water=.86f, cover=.56f },
+            new Key { h=12f,  top=C(.018f,.105f,.36f), hor=C(.26f,.46f,.68f), glow=C(.50f,.47f,.40f,.05f), cloud=C(.98f,.98f,.98f), shade=C(.30f,.37f,.48f), sun=C(1f,.97f,.90f), amb=C(.54f,.61f,.70f), power=1.85f, water=1f, cover=.56f },
+            new Key { h=15.8f,top=C(.030f,.12f,.36f), hor=C(.38f,.46f,.56f), glow=C(.80f,.56f,.32f,.25f), cloud=C(.98f,.92f,.82f), shade=C(.28f,.33f,.43f), sun=C(1f,.88f,.70f), amb=C(.50f,.54f,.60f), power=1.55f, water=.90f, cover=.56f },
+            new Key { h=17.7f,top=C(.050f,.080f,.25f), hor=C(.66f,.24f,.095f), glow=C(1f,.30f,.06f,.85f), cloud=C(.98f,.42f,.20f), shade=C(.17f,.12f,.22f), sun=C(1f,.55f,.28f), amb=C(.38f,.31f,.38f), power=1.1f, water=.54f, cover=.58f },
+            new Key { h=18.7f,top=C(.022f,.032f,.12f), hor=C(.36f,.12f,.085f), glow=C(.55f,.13f,.05f,.85f), cloud=C(.42f,.17f,.15f), shade=C(.06f,.05f,.11f), sun=C(.70f,.50f,.55f), amb=C(.20f,.18f,.28f), power=.45f, water=.26f, cover=.56f },
+            At(20f, Night), At(24, Night),
         };
 
         public DayPhase Phase => hour < 5 || hour >= 19 ? DayPhase.Malam : hour < 10 ? DayPhase.Pagi : hour < 16.5f ? DayPhase.Siang : DayPhase.Senja;
@@ -43,6 +45,7 @@ namespace FishingSim
         void Awake()
         {
             Instance = this;
+            hour = SaveData.Current.hour;
             lanterns = new Light[lanternPoints.Length];
             for (int i = 0; i < lanterns.Length; i++)
             {
@@ -51,7 +54,7 @@ namespace FishingSim
                 l.transform.position = lanternPoints[i];
                 l.type = LightType.Point;
                 l.color = new Color(1f, .66f, .32f);
-                l.range = 11;
+                l.range = 12;
                 l.shadows = LightShadows.None;
                 lanterns[i] = l;
             }
@@ -89,11 +92,20 @@ namespace FishingSim
         }
 
         /// <summary>Jump to the start of the next phase.</summary>
-        public void SkipPhase() => hour = Phase switch { DayPhase.Pagi => 12f, DayPhase.Siang => 17.6f, DayPhase.Senja => 21f, _ => 6.3f };
+        public void SkipPhase()
+        {
+            float to = Phase switch { DayPhase.Pagi => 12f, DayPhase.Siang => 17.4f, DayPhase.Senja => 21f, _ => 6.4f };
+            if (to < hour) NewDay();
+            hour = to;
+        }
+
+        void NewDay() { SaveData.Current.day++; DayChanged?.Invoke(); }
+        public event System.Action DayChanged;
 
         void Update()
         {
-            hour = (hour + Time.deltaTime * hoursPerSecond) % 24;
+            hour += Time.deltaTime * hoursPerSecond;
+            if (hour >= 24) { hour -= 24; NewDay(); }
             int i = 0;
             while (i < Keys.Length - 2 && Keys[i + 1].h <= hour) i++;
             Key a = Keys[i], b = Keys[i + 1];
@@ -103,7 +115,7 @@ namespace FishingSim
             // the sun crosses the open water in front of the pier
             float p = (hour - 5.4f) / 13.4f;
             float el = Mathf.Sin(p * Mathf.PI) * 62;
-            var sunDir = Quaternion.Euler(-el, Mathf.Lerp(62, -48, p), 0) * Vector3.forward;
+            var sunDir = Quaternion.Euler(-el, Mathf.Lerp(70, -58, p), 0) * Vector3.forward;
             var moonDir = new Vector3(-.36f, .46f, .81f).normalized;
             bool night = hour < 5.4f || hour > 18.8f;
             if (night) sunDir = new Vector3(sunDir.x, -Mathf.Abs(sunDir.y), sunDir.z);
@@ -113,13 +125,16 @@ namespace FishingSim
             sun.intensity = Mathf.Lerp(a.power, b.power, f) * dip;
 
             RenderSettings.ambientSkyColor = amb;
-            RenderSettings.ambientEquatorColor = Color.Lerp(amb, hor, .30f) * .85f;
+            RenderSettings.ambientEquatorColor = Color.Lerp(amb, hor, .35f) * .9f;
             RenderSettings.ambientGroundColor = amb * .50f;
-            RenderSettings.fogColor = Color.Lerp(hor, top, .12f);
-            Shader.SetGlobalColor("_SkyTop", top);
-            Shader.SetGlobalColor("_SkyHorizon", hor);
-            Shader.SetGlobalColor("_SkyGlow", Color.Lerp(a.glow, b.glow, f));
-            Shader.SetGlobalColor("_CloudCol", Color.Lerp(a.cloud, b.cloud, f));
+            RenderSettings.fogColor = Color.Lerp(hor, top, .15f).gamma;
+            // authored in linear light, so they are sent as plain vectors
+            Shader.SetGlobalVector("_SkyTop", top);
+            Shader.SetGlobalVector("_SkyHorizon", hor);
+            Shader.SetGlobalVector("_SkyGlow", Color.Lerp(a.glow, b.glow, f));
+            Shader.SetGlobalVector("_CloudCol", Color.Lerp(a.cloud, b.cloud, f));
+            Shader.SetGlobalVector("_CloudShade", Color.Lerp(a.shade, b.shade, f));
+            Shader.SetGlobalFloat("_CloudCover", Mathf.Lerp(a.cover, b.cover, f));
             Shader.SetGlobalVector("_SunDirW", sunDir);
             Shader.SetGlobalVector("_MoonDirW", moonDir);
             float n = NightAmount;

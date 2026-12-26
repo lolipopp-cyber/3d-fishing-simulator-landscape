@@ -21,16 +21,16 @@ public static class AndroidBuilder
         bool mono = Environment.GetEnvironmentVariable("FISHING_MONO") == "1";
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, mono ? ScriptingImplementation.Mono2x : ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = mono ? AndroidArchitecture.ARMv7 : AndroidArchitecture.ARM64;
-        PlayerSettings.Android.bundleVersionCode = 1;
+        PlayerSettings.Android.bundleVersionCode = 2;
         PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
         EditorUserBuildSettings.buildAppBundle = false;
         EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
 
-        const string dir = "Build/v1.0.0";
+        const string dir = "Build/v2.0.0";
         Directory.CreateDirectory(dir);
         var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
-            scenes = new[] { "Assets/Scenes/Main.unity" }, locationPathName = dir + (mono ? "/DermagaSenja-v1.0.0-armv7.apk" : "/DermagaSenja-v1.0.0.apk"),
+            scenes = new[] { "Assets/Scenes/Main.unity" }, locationPathName = dir + (mono ? "/DermagaSenja-v2.0.0-armv7.apk" : "/DermagaSenja-v2.0.0.apk"),
             target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android, options = BuildOptions.CompressWithLz4HC
         });
         Debug.Log($"BUILD_{r.summary.result} errors={r.summary.totalErrors} size={r.summary.totalSize / 1048576}MB time={r.summary.totalTime}");

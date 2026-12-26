@@ -3,9 +3,10 @@ Shader "Fishing/Water"
     Properties
     {
         [Normal] _NormalTex ("Normal", 2D) = "bump" {}
-        _Shallow ("Shallow", Color) = (0.16, 0.50, 0.50, 1)
-        _Deep ("Deep", Color) = (0.012, 0.085, 0.13, 1)
-        _Clarity ("Absorption per metre", Float) = 0.42
+        [NoScaleOffset] _CloudTex ("Clouds", 2D) = "black" {}
+        _Shallow ("Shallow", Color) = (0.10, 0.42, 0.42, 1)
+        _Deep ("Deep", Color) = (0.006, 0.055, 0.095, 1)
+        _Clarity ("Absorption per metre", Float) = 0.30
         _Distort ("Distortion", Float) = 0.045
     }
     SubShader
@@ -32,10 +33,10 @@ Shader "Fishing/Water"
                 float _Clarity, _Distort;
             CBUFFER_END
             TEXTURE2D(_NormalTex); SAMPLER(sampler_NormalTex);
-            TEXTURE2D(_ReflectionTex); SAMPLER(sampler_ReflectionTex);
+            #include "SkyCommon.hlsl"
             float4 _WaveA[4];      // xy direction * frequency, z amplitude, w speed
             float _WaterTime, _ReflectionOn, _WaterLight;
-            half4 _SkyTop, _SkyHorizon;
+            float4 _WaterCentre;
 
             struct A { float4 v : POSITION; };
             struct V { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; float4 sp : TEXCOORD1; float fog : TEXCOORD2; float3 n : TEXCOORD3; };
@@ -45,7 +46,7 @@ Shader "Fishing/Water"
                 V o;
                 float3 ws = TransformObjectToWorld(i.v.xyz);
                 float2 g = 0;
-                float fade = saturate(1.2 - length(ws.xz) / 140);
+                float fade = saturate(1.2 - distance(ws.xz, _WaterCentre.xz) / 140) * (1 + 1.1 * saturate((ws.z - 90) / 90));
                 for (int k = 0; k < 4; k++)
                 {
                     float p = dot(ws.xz, _WaveA[k].xy) + _WaterTime * _WaveA[k].w;
@@ -88,10 +89,34 @@ Shader "Fishing/Water"
                 float fres = 0.02 + 0.98 * pow(1 - saturate(dot(N, Vd)), 5);
                 fres = lerp(fres, min(fres, 0.72), saturate(dist / 60));
                 float3 R = reflect(-Vd, N);
-                float3 sky = lerp(_SkyHorizon.rgb, _SkyTop.rgb, pow(saturate(R.y), 0.55));
-                float2 puv = suv + N.xz * float2(0.10, 0.16) * saturate(14 / dist + 0.12);
-                float3 refl = SAMPLE_TEXTURE2D_LOD(_ReflectionTex, sampler_ReflectionTex, puv, 0).rgb;
-                refl = lerp(sky, refl, _ReflectionOn);
+                R.y = max(R.y, 0.02);
+                R = normalize(R);
+                float3 refl = SkyColor(R, 1.5);
+                if (_ReflectionOn > 0.5 && dist < 160)
+                {
+                    // short march through the depth buffer; misses fall back to the sky
+                    float stepLen = 0.35 + dist * 0.035;
+                    float3 p = i.ws + float3(0, 0.03, 0);
+                    float2 hit = 0.5;
+                    float found = 0;
+                    for (int k = 0; k < 14; k++)
+                    {
+                        p += R * stepLen;
+                        float4 sp = ComputeScreenPos(TransformWorldToHClip(p));
+                        float2 q = sp.xy / max(sp.w, 0.001);
+                        if (sp.w < 0.1 || any(q < 0) || any(q > 1)) break;
+                        float behind = sp.w - LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, q, 0).r, _ZBufferParams);
+                        if (behind > 0 && behind < stepLen * 2.2 + 0.4)
+                        {
+                            float2 e = min(q, 1 - q);
+                            hit = q;
+                            found = saturate(min(e.x, e.y) * 14) * 0.92;
+                            break;
+                        }
+                        stepLen *= 1.28;
+                    }
+                    refl = lerp(refl, SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, hit, 0).rgb, found);
+                }
                 col = lerp(col, refl, saturate(fres));
 
                 Light sun = GetMainLight();

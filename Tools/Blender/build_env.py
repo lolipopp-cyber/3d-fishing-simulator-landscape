@@ -62,8 +62,9 @@ tops = [(-3.62, z) for z in np.arange(-18, 3.1, 6.8)]
 for (x0, z0), (x1, z1) in zip(tops, tops[1:]):
     D.append(tube("railrope", [world(x0, 1.18 - .34 * math.sin(math.pi * t), z0 + (z1 - z0) * t) for t in np.linspace(0, 1, 14)], .017, ROPE, 7))
 # mooring lines to the boat, cleats, ladder
-D.append(tube("moor", [world(-1.5, .84, 1.9), world(-1.15, .62, 1.95), world(-.75, .78, 1.85)], .013, ROPE, 7, 8))
-D.append(tube("moor", [world(-1.5, .84, -1.6), world(-1.2, .60, -1.6), world(-.84, .67, -1.55)], .013, ROPE, 7, 8))
+M = []
+M.append(tube("moor", [world(-1.5, .84, 1.9), world(-1.15, .62, 1.95), world(-.75, .78, 1.85)], .013, ROPE, 7, 8))
+M.append(tube("moor", [world(-1.5, .84, -1.6), world(-1.2, .60, -1.6), world(-.84, .67, -1.55)], .013, ROPE, 7, 8))
 for z in (1.9, -1.6):
     D.append(tube("cleat", [world(-1.72, .87, z - .10), world(-1.72, .86, z), world(-1.72, .87, z + .10)], [.008, .014, .008], IRON, 8, 4))
     D.append(tube("cleatbase", [world(-1.72, .80, z), world(-1.72, .86, z)], .017, IRON, 8))
@@ -72,6 +73,7 @@ for dz in (-.2, .2):
 for y in np.arange(-1.0, .9, .3):
     D.append(tube("rung", [world(-1.40, y, -5.2), world(-1.40, y, -4.8)], .016, STEEL, 8))
 join(D, "Dock")
+join(M, "Mooring")
 
 # lantern posts
 for n, z in enumerate((1.2, -5.6, -12.4)):
@@ -124,6 +126,10 @@ join([tube("spare", [world(-3.30, .82, 1.35), world(-3.50, 2.9, 1.15)], [.010, .
 
 
 # ------------------------------------------------------------------ terrain
+PORT = True
+inside = lambda x, z, m=1.5: -22 - m < x < 18 + m and -48 - m < z < -18.5 + m
+
+
 def height(x, z):
     """Unity coordinates. Shoreline curves around z = -15, islet carries the lighthouse."""
     nz = noise.fractal(Vector((x * .03, z * .03, 1.3)), 1, 2, 4)
@@ -131,7 +137,11 @@ def height(x, z):
     if s > 0:
         h = 1.9 * (1 - math.exp(-s * .085)) + max(0, s - 14) * .11 + nz * min(1, s * .05) * 1.5
     else:
-        h = -5.5 * (1 - math.exp(s * .07))
+        h = -5.5 * (1 - math.exp(s * .07)) - min(14, max(0, -s - 38) * .16)
+    if PORT:
+        out = math.hypot(max(0, -22 - x, x - 18), max(0, -46 - z, z + 20))
+        k = max(0, 1 - out / 6)
+        h += (.74 - h) * k * k * (3 - 2 * k)
     d = math.hypot((x - 34), (z - 92) * 1.15)
     isl = 4.6 * math.exp(-(d / 13.5) ** 2) - .9 + noise.fractal(Vector((x * .11, z * .11, 7)), 1, 2, 4) * 1.0
     return max(h, isl) if d < 30 else h
@@ -160,7 +170,7 @@ def terrain(nm, x0, x1, z0, z1, nx, nz_, grass=True):
     return o
 
 
-terrain("Beach", -95, 95, -85, 24, 120, 74)
+terrain("Beach", -150, 150, -85, 84, 190, 106)
 terrain("Islet", 6, 62, 64, 120, 60, 60)
 
 
@@ -196,6 +206,8 @@ for i in range(46):
     x = side * U(7, 42)
     z = -14.5 + 4.0 * math.sin(x * .045) - .0018 * x * x + U(-3, 7)
     r = U(.35, 1.7)
+    if inside(x, z):
+        continue
     o = rock(f"r{i}", r, 100 + i)
     RK.append(move(o, world(x, height(x, z) + r * .12, z), (0, 0, U(0, 6.28))))
 for i, (x, z, r) in enumerate(((9.5, 6, 1.5), (11.5, 7.5, 1.0), (10.6, 4.4, .7), (-13, 13, 1.9), (-15.2, 11.8, 1.1), (-11.4, 14.6, .8), (22, 24, 2.4), (24.5, 22.5, 1.4))):
@@ -328,11 +340,13 @@ def pine(nm, x, z, h):
     return join(P, nm)
 
 
-for i, (x, z, h, ln) in enumerate(((5.5, -18.5, 7.2, 2.2), (9.8, -20.5, 8.6, 1.7), (-8.5, -18.8, 7.8, -2.4), (-13, -21, 6.6, 1.2), (17, -21, 7.5, 2.0), (-21, -23.5, 8.2, -1.8), (26, -24, 7.0, 1.0))):
+for i, (x, z, h, ln) in enumerate(((21.5, -18.5, 7.2, 2.2), (25.8, -20.5, 8.6, 1.7), (-25.5, -18.8, 7.8, -2.4), (-29, -21, 6.6, 1.2), (31, -21, 7.5, 2.0), (-35, -23.5, 8.2, -1.8), (39, -24, 7.0, 1.0))):
     palm(f"Palm{i}", x, z, h, abs(ln), math.pi / 2 * -1 + (.5 if ln > 0 else 2.6))
 for i in range(20):
     x = (-1 if i % 2 else 1) * U(8, 62)
     z = -31 - U(0, 24) - abs(x) * .12
+    if inside(x, z, 3):
+        z -= 24
     pine(f"Pine{i}", x, z, U(6, 11))
 for i, (x, z) in enumerate(((41, 97), (43.5, 92.5), (28, 99))):
     pine(f"Islet_Pine{i}", x, z, 4.6 + i)
@@ -342,7 +356,7 @@ V, FC, UV = [], [], []
 for i in range(420):
     x, z = U(-45, 45), U(-36, -16)
     h = height(x, z)
-    if h < 1.0 or abs(x + 2.5) < 2:
+    if h < 1.0 or inside(x, z):
         continue
     for k in range(9):
         a = U(0, 6.28)

@@ -39,6 +39,14 @@ namespace FishingSim
             line.positionCount = pts.Length;
         }
 
+        /// <summary>The rod is put away while walking or steering.</summary>
+        public void Show(bool on)
+        {
+            enabled = on;
+            rod.gameObject.SetActive(on);
+            line.enabled = on;
+        }
+
         public void Whip(float amount) => whip = amount;
 
         void LateUpdate()

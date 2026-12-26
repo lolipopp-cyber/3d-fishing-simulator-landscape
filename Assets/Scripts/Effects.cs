@@ -32,7 +32,7 @@ namespace FishingSim
             m.playOnAwake = false;
             m.gravityModifier = gravity;
             m.simulationSpace = ParticleSystemSimulationSpace.World;
-            m.maxParticles = 600;
+            m.maxParticles = 900;
             var e = p.emission; e.enabled = false;
             var sh = p.shape; sh.enabled = false;
             var c = p.colorOverLifetime; c.enabled = true;
@@ -81,6 +81,15 @@ namespace FishingSim
             for (int i = 0; i < 3; i++) Ripple(p, (1.1f + i * .8f) * (.6f + power), 1.0f + i * .5f);
         }
 
+        /// <summary>Short burst of droplets thrown sideways by a moving hull.</summary>
+        public void Spray(Vector3 p, Vector3 v, float power)
+        {
+            p.y = WaterSurface.Height(p) + .1f;
+            for (int i = 0; i < 6; i++)
+                drops.Emit(new ParticleSystem.EmitParams { position = p, velocity = v + new Vector3(Random.Range(-.6f, .6f), Random.Range(.8f, 2.6f) * (.5f + power), Random.Range(-.6f, .6f)), startSize = Random.Range(.02f, .06f), startLifetime = Random.Range(.4f, .8f), startColor = Lit(.8f) }, 1);
+            mist.Emit(new ParticleSystem.EmitParams { position = p, velocity = v * .5f + Vector3.up * .7f, startSize = Random.Range(.4f, .9f) * (.5f + power), startLifetime = .7f, startColor = Lit(.22f) }, 1);
+        }
+
         public void Ripple(Vector3 p, float size, float life)
         {
             p.y = WaterSurface.Height(p) + .035f;
@@ -127,6 +136,24 @@ namespace FishingSim
             if (cache.TryGetValue(k, out var s) && s) return s;
             var t = Paint(256, (x, y) => Mathf.Min((.985f - Len(x, y)) * 90, inner > 0 ? (Len(x, y) - inner) * 90 : 1));
             return cache[k] = Sprite.Create(t, new Rect(0, 0, 256, 256), Vector2.one / 2);
+        }
+
+        /// <summary>Fades from opaque at one edge to clear at the other: 0 top, 1 bottom, 2 left, 3 right.</summary>
+        public static Sprite Fade(int edge)
+        {
+            string k = "g" + edge;
+            if (cache.TryGetValue(k, out var s) && s) return s;
+            var t = Paint(64, (x, y) => { float d = edge == 0 ? y : edge == 1 ? -y : edge == 2 ? -x : x; d = d * .5f + .5f; return d * d * (3 - 2 * d); });
+            return cache[k] = Sprite.Create(t, new Rect(0, 0, 64, 64), Vector2.one / 2, 100, 0, SpriteMeshType.FullRect);
+        }
+
+        /// <summary>Line icon from Resources/UI, or a fish portrait from Resources/Icons.</summary>
+        public static Sprite Icon(string name, string folder = "UI/")
+        {
+            string k = folder + name;
+            if (cache.TryGetValue(k, out var s) && s) return s;
+            var t = Resources.Load<Texture2D>(k);
+            return cache[k] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one / 2, 100, 0, SpriteMeshType.FullRect);
         }
 
         public static Sprite Triangle()

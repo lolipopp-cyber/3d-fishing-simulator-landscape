@@ -35,7 +35,7 @@ public static class ProjectBuilder
     {
         PlayerSettings.productName = "Dermaga Senja";
         PlayerSettings.companyName = "FishingSim";
-        PlayerSettings.bundleVersion = "1.0.0";
+        PlayerSettings.bundleVersion = "2.0.0";
         PlayerSettings.colorSpace = ColorSpace.Linear;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
         PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
@@ -84,7 +84,7 @@ public static class ProjectBuilder
 
     static void Textures()
     {
-        foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Textures", "Assets/Resources/Icons" }))
+        foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Textures", "Assets/Resources/Icons", "Assets/Resources/UI" }))
         {
             var p = AssetDatabase.GUIDToAssetPath(g);
             var ti = (TextureImporter)AssetImporter.GetAtPath(p);
@@ -93,7 +93,8 @@ public static class ProjectBuilder
             ti.sRGBTexture = !normal && !mask;
             ti.anisoLevel = 6;
             ti.maxTextureSize = 1024;
-            if (p.Contains("/Icons/")) { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.npotScale = TextureImporterNPOTScale.None; ti.mipmapEnabled = true; }
+            if (p.Contains("/UI/")) ti.textureCompression = TextureImporterCompression.Uncompressed;
+            if (p.Contains("/Icons/") || p.Contains("/UI/")) { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.npotScale = TextureImporterNPOTScale.None; ti.mipmapEnabled = true; }
             if (p.Contains("/Fish/")) ti.wrapMode = TextureWrapMode.Clamp;
             ti.SaveAndReimport();
         }
@@ -144,6 +145,15 @@ public static class ProjectBuilder
         A("ClothPants", Lit("ClothPants", C(.17f, .22f, .34f), .15f, 0, "Cloth", 5, 5));
         A("ClothHat", Lit("ClothHat", C(.80f, .70f, .48f), .15f, 0, "Cloth", 5, 5));
         A("CanvasBlue", Lit("CanvasBlue", C(.12f, .30f, .55f), .15f, 0, "Cloth", 4, 4, true));
+        A("ClothShirt_Vendor", Lit("ClothShirt_Vendor", C(.16f, .34f, .46f), .15f, 0, "Cloth", 5, 5));
+        A("ClothVest_Vendor", Lit("ClothVest_Vendor", C(.52f, .50f, .44f), .15f, 0, "Cloth", 5, 5));
+        A("ClothShirt_Keeper", Lit("ClothShirt_Keeper", C(.74f, .62f, .36f), .15f, 0, "Cloth", 5, 5));
+        A("ClothVest_Keeper", Lit("ClothVest_Keeper", C(.12f, .30f, .24f), .15f, 0, "Cloth", 5, 5));
+        A("ClothHat_Keeper", Lit("ClothHat_Keeper", C(.14f, .20f, .32f), .15f, 0, "Cloth", 5, 5));
+        A("Apron", Lit("Apron", C(.10f, .16f, .20f), .45f, 0, "Cloth", 5, 5));
+        A("Concrete", Lit("Concrete", C(.98f, .95f, .90f), .45f, 0, "Plaster", .4f, .4f));
+        A("WallBlue", Lit("WallBlue", C(.42f, .72f, .86f), .4f, 0, "Plaster", .4f, .4f, false, .6f));
+        A("WallCream", Lit("WallCream", C(1.45f, 1.28f, .98f), .4f, 0, "Plaster", .4f, .4f, false, .6f));
         // plain painted, metal, and skin surfaces
         foreach (var (n, c, s, m) in new (string, Color, float, float)[]
         {
@@ -153,6 +163,10 @@ public static class ProjectBuilder
             ("Skin", C(.60f, .35f, .22f), .42f, 0), ("Lips", C(.42f, .17f, .13f), .45f, 0), ("Hair", C(.065f, .042f, .03f), .3f, 0), ("RubberBoot", C(.08f, .11f, .06f), .62f, 0),
             ("EyeWhite", C(.90f, .90f, .88f), .85f, 0), ("EyeDark", C(.02f, .014f, .01f), .92f, 0), ("RodCarbon", C(.03f, .035f, .05f), .78f, .1f), ("Cork", C(.62f, .43f, .25f), .15f, 0),
             ("LineSpool", C(.30f, .70f, .50f), .5f, 0), ("LureBody", C(.08f, .42f, .60f), .85f, .3f), ("BucketWater", C(.08f, .20f, .24f), .95f, 0),
+            ("RoofMetal", C(.36f, .46f, .50f), .5f, .5f), ("RoofRed", C(.42f, .10f, .06f), .3f, 0), ("TileWhite", C(.82f, .86f, .87f), .82f, 0), ("Ice", C(.82f, .92f, .97f), .88f, 0),
+            ("PlasticBlue", C(.05f, .22f, .50f), .6f, 0), ("Chalkboard", C(.025f, .045f, .04f), .15f, 0), ("ShopGlass", C(.10f, .17f, .20f), .94f, 0), ("Rust", C(.30f, .13f, .06f), .2f, .2f),
+            ("WreckPaint", C(.16f, .22f, .22f), .25f, 0), ("CoralPink", C(.80f, .26f, .34f), .3f, 0), ("CoralOrange", C(.86f, .36f, .10f), .3f, 0), ("CoralPurple", C(.40f, .18f, .52f), .3f, 0),
+            ("CoralYellow", C(.82f, .62f, .14f), .3f, 0), ("GelWhite", C(.88f, .90f, .91f), .88f, 0), ("GelNavy", C(.025f, .07f, .16f), .88f, 0), ("SonarScreen", C(.02f, .22f, .26f), .9f, 0),
             ("FishEye", C(.85f, .73f, .36f), .92f, 0), ("FishPupil", C(.008f, .008f, .01f), .95f, 0), ("FishMouth", C(.22f, .05f, .05f), .6f, 0), ("FishTeeth", C(.93f, .90f, .82f), .75f, 0),
         }) A(n, Lit(n, c, s, m));
         A("PalmLeaf", Lit("PalmLeaf", C(.13f, .30f, .06f), .45f, 0, null, 1, 1, true));
@@ -169,10 +183,23 @@ public static class ProjectBuilder
         }
         foreach (var f in GameData.Fish) A("Fish_" + f.id, Lit("Fish_" + f.id, Color.white, .68f, 0, "Fish/" + f.id));
 
+        Texture2D Tex(string n) => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/" + n);
+        var land = new Material(Shader.Find("Fishing/Terrain"));
+        land.SetTexture("_SandTex", Tex("PBR/Sand_Albedo.jpg"));
+        land.SetTexture("_GrassTex", Tex("PBR/Grass_Albedo.jpg"));
+        land.SetTexture("_NoiseTex", Tex("Cloud_Mask.png"));
+        A("Terrain", Save(land, Gen + "/Materials/Terrain.mat"));
+        var foam = new Material(Shader.Find("Fishing/Wake"));
+        foam.SetTexture("_NoiseTex", Tex("Cloud_Mask.png"));
+        A("Wake", Save(foam, Gen + "/Materials/Wake.mat"));
+
         var w = new Material(Shader.Find("Fishing/Water"));
+        w.SetTexture("_CloudTex", Tex("Cloud_Mask.png"));
         w.SetTexture("_NormalTex", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/Water_Normal.png"));
         A("Water", Save(w, Gen + "/Materials/Water.mat"));
-        A("Sky", Save(new Material(Shader.Find("Fishing/Sky")), Gen + "/Materials/Sky.mat"));
+        var sky = new Material(Shader.Find("Fishing/Sky"));
+        sky.SetTexture("_CloudTex", Tex("Cloud_Mask.png"));
+        A("Sky", Save(sky, Gen + "/Materials/Sky.mat"));
         A("Beam", Save(new Material(Shader.Find("Fishing/Beam")), Gen + "/Materials/Beam.mat"));
         foreach (var n in new[] { "Particle", "Line" })     // alpha-blended unlit
         {
@@ -197,7 +224,9 @@ public static class ProjectBuilder
         {
             var p = AssetDatabase.GUIDToAssetPath(g);
             var mi = (ModelImporter)AssetImporter.GetAtPath(p);
-            bool env = p.Contains("Environment"), clips = p.Contains("Fishes") || p.Contains("Boat");
+            bool solid = p.Contains("Environment") || p.Contains("Port_") || p.Contains("Sea_"), env = solid || p.Contains("Boat");
+            bool clips = p.Contains("/Fishes/") || p.EndsWith("/Fisher.fbx") || p.Contains("NPC_");
+            mi.isReadable = solid;
             mi.animationType = env ? ModelImporterAnimationType.None : ModelImporterAnimationType.Generic;
             mi.importAnimation = clips;
             mi.importCameras = mi.importLights = false;
@@ -255,19 +284,70 @@ public static class ProjectBuilder
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var env = Place("Assets/Models/Fishing_Environment.fbx");
-        foreach (var r in env.GetComponentsInChildren<Renderer>())
-        {
-            r.gameObject.isStatic = true;
-            if (r.name.StartsWith("Hills") || r.name == "Beach_Grass") r.shadowCastingMode = ShadowCastingMode.Off;
-        }
+        var port = Place("Assets/Models/Port_Buildings.fbx");
+        var sea = Place("Assets/Models/Sea_Zones.fbx");
+        foreach (var root in new[] { env, port, sea })
+            foreach (var r in root.GetComponentsInChildren<Renderer>())
+            {
+                var g = r.gameObject;
+                if (g.name.StartsWith("COL_"))      // collision shape only
+                {
+                    g.AddComponent<BoxCollider>();
+                    Object.DestroyImmediate(r);
+                    Object.DestroyImmediate(g.GetComponent<MeshFilter>());
+                    continue;
+                }
+                if (g.name.StartsWith("Buoy")) { g.AddComponent<Bobbing>(); continue; }
+                if (g.name == "Mooring") continue;
+                g.isStatic = true;
+                if (g.name.StartsWith("Hills") || g.name == "Beach_Grass" || g.name == "Beach" || root == sea && !g.name.Contains("Shipwreck")) r.shadowCastingMode = ShadowCastingMode.Off;
+                if (g.name == "Beach" || g.name == "Islet") r.sharedMaterials = r.sharedMaterials.Select(_ => mats["Terrain"]).ToArray();
+                if (new[] { "Dock", "Beach", "Islet", "Rocks", "Islet_Rocks", "Lighthouse", "Port_Ground", "Reef_Bed", "Reef_Rocks", "Wreck_Bed", "Shipwreck", "Wreck_Rocks" }.Contains(g.name)) g.AddComponent<MeshCollider>();
+            }
+        // solid floor under the planks, so feet and probes never find the gaps
+        var deck = new GameObject("Dock Floor").AddComponent<BoxCollider>();
+        deck.center = new Vector3(-2.5f, .69f, -8);
+        deck.size = new Vector3(2.1f, .20f, 22);
         Bounds Bound(string n) => RodRig.Find(env.transform, n).GetComponent<Renderer>().bounds;
 
-        var boat = new GameObject("Boat").AddComponent<BoatFloat>();
-        var fb = Place("Assets/Models/Fisher_Boat.fbx", boat.transform);
+        const int NoRay = 2;        // Ignore Raycast: moving things never block probes for ground and walls
+        var boat = new GameObject("Boat") { layer = NoRay }.AddComponent<BoatController>();
+        boat.hulls = new[] { Place("Assets/Models/Fisher_Boat.fbx", boat.transform), Place("Assets/Models/Motor_Boat.fbx", boat.transform) };
+        boat.mooring = RodRig.Find(env.transform, "Mooring").gameObject;
+        boat.fishSpots = new[] { new Vector3(0, .137f, -.15f), new Vector3(0, .38f, 1.3f) };
+        boat.driveSpots = new[] { new Vector3(.15f, .137f, -1.30f), new Vector3(.12f, .38f, -.95f) };
+        boat.halfSize = new[] { new Vector3(.78f, .22f, 2.5f), new Vector3(1.05f, .22f, 3.4f) };
+        boat.sternZ = new[] { -2.5f, -3.6f };
+        boat.gameObject.AddComponent<Wake>().material = mats["Wake"];
+
+        var man = new GameObject("Player") { layer = NoRay };
+        man.transform.position = new Vector3(-2.2f, .84f, .2f);
+        var cc = man.AddComponent<CharacterController>();
+        cc.height = 1.75f;
+        cc.radius = .28f;
+        cc.center = new Vector3(0, .90f, 0);
+        cc.stepOffset = .32f;
+        cc.slopeLimit = 48;
+        var fb = Place("Assets/Models/Fisher.fbx", man.transform);
         var anim = Anim(fb);
-        anim.runtimeAnimatorController = Controller("Assets/Models/Fisher_Boat.fbx", "Fisher", "Idle");
+        anim.runtimeAnimatorController = Controller("Assets/Models/Fisher.fbx", "Fisher", "Stand");
         anim.applyRootMotion = false;
         anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        foreach (var s in fb.GetComponentsInChildren<SkinnedMeshRenderer>()) s.updateWhenOffscreen = true;
+        var player = man.AddComponent<PlayerWalker>();
+        player.animator = anim;
+
+        Animator Npc(string n, Vector3 p, float yaw)
+        {
+            var g = Place($"Assets/Models/{n}.fbx");
+            g.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0) * g.transform.rotation);
+            var a = Anim(g);
+            a.runtimeAnimatorController = Controller($"Assets/Models/{n}.fbx", n, "Stand");
+            a.applyRootMotion = false;
+            return a;
+        }
+        var vendor = Npc("NPC_Vendor", new Vector3(-10.2f, .80f, -30.4f), 90);
+        var keeper = Npc("NPC_Keeper", new Vector3(9, .80f, -33), 0);
 
         var rodGo = Place("Assets/Models/Fishing_Rod.fbx");
         var ra = rodGo.GetComponent<Animator>();
@@ -287,14 +367,16 @@ public static class ProjectBuilder
         line.startColor = line.endColor = new Color(.92f, .97f, 1f, .75f);
         line.shadowCastingMode = ShadowCastingMode.Off;
         rig.line = line;
+        player.rod = rig;
 
         var cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
         cam.gameObject.AddComponent<AudioListener>();
         cam.nearClipPlane = .1f;
         cam.farClipPlane = 900;
-        cam.fieldOfView = 50;
-        cam.transform.position = new Vector3(4.6f, 1.75f, 5.4f);
-        cam.transform.LookAt(new Vector3(-1.7f, 1.35f, -1.2f));
+        cam.fieldOfView = 48;
+        cam.transform.position = new Vector3(6.4f, 2.1f, 9.5f);
+        cam.transform.LookAt(new Vector3(-2.2f, 1.9f, -8));
+        cam.gameObject.AddComponent<CameraRig>().cam = cam;
         cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
 
         var sun = new GameObject("Sun").AddComponent<Light>();
@@ -307,7 +389,7 @@ public static class ProjectBuilder
         RenderSettings.ambientMode = AmbientMode.Trilight;
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Exponential;
-        RenderSettings.fogDensity = .0026f;
+        RenderSettings.fogDensity = .0022f;
 
         var world = new GameObject("World");
         var dn = world.AddComponent<DayNight>();
@@ -316,7 +398,8 @@ public static class ProjectBuilder
         dn.lampMat = mats["LighthouseGlow"];
         dn.beamMaterial = mats["Beam"];
         dn.lighthouseTop = Bound("Lighthouse_Lamp").center;
-        dn.lanternPoints = Enumerable.Range(0, 3).Select(i => { var b = Bound("Lantern" + i); return new Vector3(-3.15f, 2.47f, b.center.z); }).ToArray();
+        dn.lanternPoints = Enumerable.Range(0, 3).Select(i => { var b = Bound("Lantern" + i); return new Vector3(-3.15f, 2.47f, b.center.z); })
+            .Concat(new[] { new Vector3(-4.78f, 4.15f, -24.0f), new Vector3(3.52f, 4.15f, -28.5f), new Vector3(-4.08f, 4.15f, -39.5f), new Vector3(-11.5f, 3.3f, -31.5f), new Vector3(9, 3.1f, -31.2f) }).ToArray();
         world.AddComponent<Effects>().particleMaterial = mats["Particle"];
         world.AddComponent<AudioHub>();
 
@@ -340,17 +423,43 @@ public static class ProjectBuilder
             prefabs.Add(PrefabUtility.SaveAsPrefabAsset(g, $"{Gen}/Prefabs/{f.id}.prefab"));
             Object.DestroyImmediate(g);
         }
-        new GameObject("Ambient Fish").AddComponent<AmbientFish>().prefabs = prefabs.Take(3).ToArray();
+        new GameObject("Fish Schools").AddComponent<FishSchools>().prefabs = prefabs.ToArray();
+        FreshFish(prefabs);
 
         var ctl = new GameObject("Game").AddComponent<FishingController>();
-        ctl.fisher = anim;
-        ctl.fisherRig = RodRig.Find(fb.transform, "Fisher_Rig");
+        ctl.player = player;
         ctl.rod = rig;
         ctl.boat = boat;
-        ctl.cam = cam;
         ctl.bobber = bobber;
         ctl.lure = lure;
         ctl.fishPrefabs = prefabs.ToArray();
+
+        Transform Spot(string n, Vector3 p, Vector3 look)
+        {
+            var t = new GameObject(n).transform;
+            t.position = p;
+            if (look != p) t.LookAt(look);
+            return t;
+        }
+        var flow = ctl.gameObject.AddComponent<GameFlow>();
+        flow.player = player;
+        flow.boat = boat;
+        flow.vendor = vendor;
+        flow.keeper = keeper;
+        Vector3 ms = new Vector3(-7.7f, .8f, -30.4f), ss = new Vector3(9, .8f, -31), fs = new Vector3(1.6f, .8f, -21);
+        flow.marketSpot = Spot("Market Spot", ms, ms);
+        flow.shopSpot = Spot("Shop Spot", ss, ss);
+        flow.fuelSpot = Spot("Fuel Spot", fs, fs);
+        // the counters sit left of centre because the trade sheet covers the right side
+        flow.marketView = Spot("Market View", new Vector3(-6.7f, 2.30f, -30.2f), new Vector3(-10, 1.65f, -29.4f));
+        flow.shopView = Spot("Shop View", new Vector3(9.2f, 2.20f, -29.4f), new Vector3(8.0f, 1.65f, -33));
+
+        var board = new GameObject("Price Board", typeof(RectTransform), typeof(Canvas)).AddComponent<PriceBoard>();
+        board.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+        var br = (RectTransform)board.transform;
+        br.sizeDelta = new Vector2(1450, 875);
+        br.localScale = Vector3.one * .00195f;
+        br.SetPositionAndRotation(new Vector3(-7.25f + .09f, 2.40f, -35.6f), Quaternion.Euler(0, -90, 0));
 
         new GameObject("HUD", typeof(RectTransform)).AddComponent<Hud>();
         new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
@@ -372,8 +481,83 @@ public static class ProjectBuilder
         vol.sharedProfile = prof;
 
         Validate(env, fb, rodGo, bobber, prefabs, ctl, rig);
+        CheckWorld(boat, flow);
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+    }
+
+    /// <summary>Lays a few fish on the market ice tables.</summary>
+    static void FreshFish(List<GameObject> prefabs)
+    {
+        var root = new GameObject("Market Fish").transform;
+        int n = 0;
+        foreach (var x in new[] { -15.6f, -11.2f })
+            foreach (var z in new[] { -37.2f, -34.8f })
+                for (int k = 0; k < 4; k++, n++)
+                {
+                    var g = Object.Instantiate(prefabs[n % 4], root);
+                    Object.DestroyImmediate(g.GetComponent<Animator>());
+                    var b = g.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((p, q) => { p.Encapsulate(q); return p; });
+                    float scale = .46f / Mathf.Max(b.size.x, b.size.y, b.size.z);
+                    g.transform.localScale *= scale;
+                    g.transform.SetPositionAndRotation(new Vector3(x - .55f + k * .36f, .80f + .98f + b.size.x * scale * .4f, z + (k % 2) * .06f), Quaternion.Euler(0, 6 * (k - 1), 90));
+                }
+    }
+
+    /// <summary>Physics checks of the places the player must reach. Needs no rendering and no play mode.</summary>
+    static void CheckWorld(BoatController boat, GameFlow flow)
+    {
+        Physics.SyncTransforms();
+        int bad = 0;
+        void Expect(bool ok, string what) { if (ok) Debug.Log("CHECK ok: " + what); else { bad++; Debug.LogError("CHECK failed: " + what); } }
+        bool Hull(Vector3 p, float yaw, int i) => Physics.CheckBox(p + Vector3.up * .15f, boat.halfSize[i], Quaternion.Euler(0, yaw, 0), 1);
+        bool Ground(Vector3 p, out float y) { bool h = Physics.Raycast(new Vector3(p.x, 1.9f, p.z), Vector3.down, out var r, 3.2f, 1); y = h ? r.point.y : -9; return h && y > .30f; }
+
+        for (int i = 0; i < 2; i++)
+        {
+            var berth = new Vector3(i == 0 ? 0 : .2f, 0, 0);
+            Expect(!Hull(berth, 0, i), $"hull {i} floats free at the berth");
+            foreach (var zone in GameData.Zones)
+            {
+                // out past the pier head first, then straight to the zone
+                Vector3 a = new Vector3(4, 0, 26), b = new Vector3(zone.centre.x, 0, zone.centre.y);
+                var hits = new List<string>();
+                foreach (var (p, q) in new[] { (berth, a), (a, b) })
+                    for (float d = 0; d < Vector3.Distance(p, q); d += 1)
+                    {
+                        var at = Vector3.MoveTowards(p, q, d);
+                        if (Vector3.Distance(at, b) > zone.radius * .75f && Hull(at, Quaternion.LookRotation(q - p).eulerAngles.y, i)) hits.Add($"{at.x:0},{at.z:0}");
+                    }
+                Expect(hits.Count == 0, $"hull {i} reaches {zone.name} {string.Join(" ", hits.Take(4))}");
+            }
+        }
+        // walk from the pier to each counter: dry ground, step height, and room for the body
+        Vector3 pier = new Vector3(-2.2f, 0, .2f), shore = new Vector3(-2.5f, 0, -19), yard = new Vector3(-2.5f, 0, -28);
+        foreach (var (n, path) in new[] {
+            ("market", new[] { pier, shore, yard, new Vector3(-7.7f, 0, -30.4f) }), ("shop", new[] { pier, shore, yard, new Vector3(9, 0, -31) }),
+            ("fuel", new[] { pier, shore, new Vector3(-.6f, 0, -21) }), ("price board", new[] { yard, new Vector3(-4.5f, 0, -35.6f) }) })
+        {
+            float last = 0;
+            var hits = new List<string>();
+            for (int k = 1; k < path.Length; k++)
+                for (float d = 0; d <= Vector3.Distance(path[k - 1], path[k]); d += .2f)
+                {
+                    var p = Vector3.MoveTowards(path[k - 1], path[k], d);
+                    if (!Ground(p, out float y)) hits.Add($"no ground {p.x:0.0},{p.z:0.0}");
+                    else if (last != 0 && Mathf.Abs(y - last) > .32f) hits.Add($"step {y - last:0.00} at {p.x:0.0},{p.z:0.0}");
+                    else
+                    {
+                        var c = Physics.OverlapCapsule(new Vector3(p.x, y + .65f, p.z), new Vector3(p.x, y + 1.5f, p.z), .26f, 1);
+                        if (c.Length > 0) hits.Add($"{c[0].name} at {p.x:0.0},{p.z:0.0}");
+                    }
+                    last = y;
+                }
+            Expect(hits.Count == 0, $"path to {n} {string.Join("; ", hits.Take(5))}");
+        }
+        foreach (var (n, v, t) in new[] { ("vendor", flow.marketView, flow.vendor.transform), ("keeper", flow.shopView, flow.keeper.transform) })
+            Expect(!Physics.Linecast(v.position, t.position + Vector3.up * 1.55f, out var h, 1) || h.collider.name == "COL_Shop", $"camera sees the {n} {(h.collider ? h.collider.name : "")}");
+        foreach (var z in GameData.Zones) Debug.Log($"DEPTH {z.name}: {Sonar.Bottom(new Vector3(z.centre.x, 0, z.centre.y)):0.0} m");
+        Debug.Log($"CHECK_DONE failed={bad}");
     }
 
     /// <summary>Reparents an imported mesh under a clean pivot, so gameplay code can set plain rotations.</summary>
@@ -391,9 +575,11 @@ public static class ProjectBuilder
         Bounds B(GameObject g) { var r = g.GetComponentsInChildren<Renderer>(); var b = r[0].bounds; foreach (var x in r) b.Encapsulate(x.bounds); return b; }
         string S(Vector3 v) => $"({v.x:0.00}, {v.y:0.00}, {v.z:0.00})";
         void Log(string n, Bounds b) => Debug.Log($"BOUNDS {n}: min {S(b.min)} max {S(b.max)}");
-        foreach (var n in new[] { "Dock", "Lighthouse", "Beach", "Bucket", "Folding_Chair" }) Log(n, RodRig.Find(env.transform, n).GetComponent<Renderer>().bounds);
-        Log("Boat", RodRig.Find(fb.transform, "Boat").GetComponent<Renderer>().bounds);
-        Log("Fisher", RodRig.Find(fb.transform, "Fisher").GetComponent<Renderer>().bounds);
+        foreach (var n in new[] { "Dock", "Lighthouse", "Beach" }) Log(n, RodRig.Find(env.transform, n).GetComponent<Renderer>().bounds);
+        foreach (var h in c.boat.hulls) Log(h.name, B(h));
+        Log("Vendor", B(GameObject.Find("NPC_Vendor")));
+        Log("Keeper", B(GameObject.Find("NPC_Keeper")));
+        Log("Fisher", B(fb));
         Log("Rod", B(rod));
         Log("Bobber", B(bobber.gameObject));
         Debug.Log($"RODBONE Rod0 {S(RodRig.Find(rod.transform, "Rod0").position)} Rod8 {S(RodRig.Find(rod.transform, "Rod8").position)} handle {S(RodRig.Find(rod.transform, "Reel_Handle").position)}");
@@ -403,8 +589,8 @@ public static class ProjectBuilder
             clip.SampleAnimation(fb, clip.length * .3f);
             Debug.Log($"POSE {clip.name}: hand {S(rig.grip.position)} rodDir {S((rig.aim.position - rig.grip.position).normalized)} head {S(RodRig.Find(fb.transform, "Head").position)}");
         }
-        foreach (var clip in fb.GetComponent<Animator>().runtimeAnimatorController.animationClips) if (clip.name == "Idle") clip.SampleAnimation(fb, 0);
-        if (!c.fisherRig || !rig.grip || !rig.aim || fish.Any(f => !f)) throw new System.Exception("Scene wiring incomplete");
+        foreach (var clip in fb.GetComponent<Animator>().runtimeAnimatorController.animationClips) if (clip.name == "Stand") clip.SampleAnimation(fb, 0);
+        if (!c.player || !rig.grip || !rig.aim || fish.Any(f => !f)) throw new System.Exception("Scene wiring incomplete");
         foreach (var r in Object.FindObjectsByType<Renderer>())
             foreach (var m in r.sharedMaterials)
                 if (!m || m.shader.name == "Hidden/InternalErrorShader") Debug.LogError("Broken material on " + r.name);
@@ -413,7 +599,7 @@ public static class ProjectBuilder
     [MenuItem("Fishing/2. Build Windows")]
     public static void BuildWindows()
     {
-        var dir = "Build/v1.0.0/Windows";
+        var dir = "Build/v2.0.0/Windows";
         Directory.CreateDirectory(dir);
         var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
